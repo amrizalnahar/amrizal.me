@@ -1,0 +1,131 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Glass from '../components/Glass.astro';
+import Icon from '../components/Icon.astro';
+import { experiences, educations, skills, profile } from '../lib/content';
+import { site } from '../lib/site';
+import { type Lang, t, loc, fmtDate } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const cv = loc(profile, 'cv', lang);
+const card = 'card-animate bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6';
+const logoBox = 'w-12 h-12 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center border border-neutral-200 dark:border-neutral-700';
+const h2 = 'text-3xl md:text-4xl font-bold text-neutral-900 dark:text-white mb-10';
+const workflow = [
+  { key: 'discover', icon: 'search', tools: ['claude', 'google meet', 'google workspace', 'ms teams'] },
+  { key: 'design', icon: 'pencil', tools: ['claude', 'balsamiq', 'draw.io', 'figma', 'google workspace'] },
+  { key: 'build', icon: 'code', tools: ['claude code', 'coding', 'google workspace', 'manual test', 'unit test', 'system integration test'] },
+  { key: 'deploy', icon: 'rocket', tools: ['work instructions', 'post deployment', 'manual book'] },
+];
+const title = `${t(lang, 'about.page_title')} — ${site.name}`;
+const jsonLd = [{
+  '@type': 'ProfilePage',
+  mainEntity: { '@type': 'Person', name: site.author, jobTitle: 'System Analyst', url: `${site.url}/about`, description: loc(profile, 'summary', lang) },
+}];
+---
+<Layout lang={lang} active="about" title={title} description={loc(profile, 'summary', lang).slice(0, 160)} jsonLd={jsonLd}>
+  <section class="hero-aurora pt-32 pb-16 md:pt-40 md:pb-24 bg-neutral-50 dark:bg-neutral-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="flex flex-col md:flex-row items-center gap-10 md:gap-16">
+        <div class="shrink-0 relative z-10">
+          <div class="w-48 h-48 md:w-64 md:h-64 rounded-2xl bg-gradient-to-br from-primary-600 to-primary-400 p-1 shadow-lg">
+            <div class="w-full h-full rounded-xl bg-neutral-200 dark:bg-neutral-700 flex items-center justify-center overflow-hidden">
+              {profile.photo
+                ? <img src={profile.photo} alt={profile.name} width="256" height="256" class="w-full h-full object-cover" />
+                : <Icon name="avatar" class="w-20 h-20 text-neutral-400" />}
+            </div>
+          </div>
+        </div>
+        <div class="flex-1 text-center md:text-left">
+          <Glass class="p-6 md:p-8">
+            <h1 class="text-3xl md:text-5xl font-bold text-neutral-900 dark:text-white text-balance">{t(lang, 'about.page_title')}</h1>
+            <p class="mt-2 text-lg font-medium text-primary-600">{profile.name}</p>
+            <p class="mt-4 text-lg text-neutral-600 dark:text-neutral-300 leading-relaxed text-balance">{loc(profile, 'summary', lang) || t(lang, 'about.default_summary')}</p>
+            {cv && (
+              <div class="mt-8 flex flex-wrap justify-center md:justify-start gap-3">
+                <a href={cv} download class="inline-flex items-center gap-2 px-6 py-3 rounded-md text-sm font-semibold text-white bg-primary-600 hover:bg-primary-900 shadow-sm hover:shadow-md transition-all">
+                  <Icon name="download" class="w-4 h-4" />{t(lang, 'about.download_cv')}
+                </a>
+              </div>
+            )}
+          </Glass>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24 bg-neutral-50 dark:bg-neutral-900 border-y border-neutral-200 dark:border-neutral-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class={h2}>{t(lang, 'about.experience_title')}</h2>
+      <div class="max-w-3xl space-y-6">
+        {experiences.map((e, i) => (
+          <div class={`${card} flex flex-col sm:flex-row gap-4`} data-delay={i + 1}>
+            <div class="shrink-0"><div class={logoBox}>
+              {e.logo ? <img src={e.logo} alt={e.company_name} loading="lazy" width="24" height="24" class="w-6 h-6 object-contain" /> : <Icon name="briefcase" class="w-6 h-6 text-primary-600" />}
+            </div></div>
+            <div class="flex-1">
+              <h3 class="text-lg font-semibold text-neutral-900 dark:text-white">{e.position}</h3>
+              <p class="text-base font-medium text-primary-600">{e.company_name}</p>
+              <p class="text-sm text-neutral-500 dark:text-neutral-400 mt-1">{fmtDate(e.started_at, lang, 'month')} — {e.is_current ? t(lang, 'about.current') : fmtDate(e.ended_at, lang, 'month')}</p>
+              <p class="text-sm text-neutral-600 dark:text-neutral-300 mt-3 leading-relaxed">{loc(e, 'description', lang)}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24 bg-neutral-50 dark:bg-neutral-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class={h2}>{t(lang, 'about.workflow_title')}</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        {workflow.map((w, i) => (
+          <div class={card} data-delay={i + 1}>
+            <div class="w-12 h-12 rounded-lg bg-primary-600/10 flex items-center justify-center mb-4"><Icon name={w.icon} class="w-6 h-6 text-primary-600" /></div>
+            <h3 class="text-lg font-semibold text-neutral-900 dark:text-white mb-2">{t(lang, `about.${w.key}`)}</h3>
+            <p class="text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">{t(lang, `about.${w.key}_desc`)}</p>
+            <div class="mt-4 flex flex-wrap gap-2">
+              {w.tools.map((tool) => <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-primary-600/10 text-primary-600 border border-primary-600/20">{tool}</span>)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24 bg-neutral-50 dark:bg-neutral-900 border-y border-neutral-200 dark:border-neutral-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class={h2}>{t(lang, 'about.education_title')}</h2>
+      <div class="max-w-3xl space-y-6">
+        {educations.map((e, i) => (
+          <div class={`${card} flex flex-col sm:flex-row gap-4`} data-delay={i + 1}>
+            <div class="shrink-0"><div class={logoBox}>
+              {e.logo ? <img src={e.logo} alt={e.institution_name} loading="lazy" width="24" height="24" class="w-6 h-6 object-contain" /> : <Icon name="academic" class="w-6 h-6 text-primary-600" />}
+            </div></div>
+            <div class="flex-1">
+              <h3 class="text-lg font-semibold text-neutral-900 dark:text-white">{e.institution_name}</h3>
+              <p class="text-base font-medium text-neutral-700 dark:text-neutral-200">{loc(e, 'major', lang)} — {e.degree}</p>
+              <p class="text-sm text-neutral-500 dark:text-neutral-400 mt-1">{e.started_at} — {e.ended_at}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24 bg-neutral-50 dark:bg-neutral-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class={h2}>{t(lang, 'about.skills_title')}</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {skills.map((c, i) => (
+          <div class={card} data-delay={i + 1}>
+            <h3 class="text-lg font-semibold text-neutral-900 dark:text-white mb-4">{loc(c, 'name', lang)}</h3>
+            <div class="flex flex-wrap gap-2">
+              {c.skills.map((s) => <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">{loc(s, 'name', lang)}</span>)}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>

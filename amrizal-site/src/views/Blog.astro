@@ -1,0 +1,100 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import PostCard from '../components/PostCard.astro';
+import Icon from '../components/Icon.astro';
+import { posts, categories } from '../lib/content';
+import { site } from '../lib/site';
+import { type Lang, t, loc } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const used = categories.filter((c) => posts.some((p) => p.category === c.slug));
+const active = 'px-4 py-1.5 rounded-full text-sm font-medium bg-primary-600 text-white';
+const idle = 'px-4 py-1.5 rounded-full text-sm font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors';
+const title = `${t(lang, 'blog.page_title')} — ${site.name}`;
+const jsonLd = [{ '@type': 'Blog', name: `${site.seoTitle} Blog`, url: `${site.url}/blog`, description: t(lang, 'blog.hero_desc') }];
+---
+<Layout lang={lang} active="blog" title={title} description={t(lang, 'blog.hero_desc')} jsonLd={jsonLd}>
+  <PageHero eyebrow={t(lang, 'blog.page_title')} title={t(lang, 'blog.hero_title')} description={t(lang, 'blog.hero_desc')} />
+
+  <section class="pb-8 bg-neutral-50 dark:bg-neutral-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div id="blog-filters" class="flex flex-wrap gap-2" data-active={active} data-idle={idle}>
+          <button data-filter="all" class={active}>{t(lang, 'common.all')}</button>
+          {used.map((c) => <button data-filter={c.slug} class={idle}>{loc(c, 'name', lang)}</button>)}
+        </div>
+        <div class="relative w-full sm:w-auto">
+          <Icon name="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+          <input type="search" id="blog-search" placeholder={t(lang, 'blog.search_placeholder')} aria-label={t(lang, 'blog.search_placeholder')} class="w-full sm:w-64 pl-9 pr-4 py-2 rounded-md text-sm bg-neutral-100 dark:bg-neutral-800 border border-transparent focus:border-primary-600 focus:ring-2 focus:ring-primary-600/20 outline-none transition-all text-neutral-900 dark:text-white placeholder:text-neutral-500" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24 bg-neutral-50 dark:bg-neutral-900 border-y border-neutral-200 dark:border-neutral-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {posts.length
+          ? posts.map((p, i) => <PostCard post={p} lang={lang} delay={(i % 3) + 1} />)
+          : <div class="col-span-full text-center py-12 text-neutral-500">{t(lang, 'blog.no_articles')}</div>}
+      </div>
+      <div id="blog-no-results" class="hidden py-16 text-center">
+        <Icon name="empty" class="w-12 h-12 mx-auto text-neutral-400 mb-3" />
+        <p class="text-neutral-500 dark:text-neutral-400">{t(lang, 'blog.no_results')}</p>
+      </div>
+      <div id="blog-pagination" class="mt-10 flex items-center justify-center gap-2"></div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  // Client-side filter + search + pagination (no server needed)
+  const PER_PAGE = 9;
+  let page = 1, category = 'all', query = '';
+  const filters = document.getElementById('blog-filters')!;
+  const grid = document.getElementById('blog-grid')!;
+  const pager = document.getElementById('blog-pagination')!;
+  const noResults = document.getElementById('blog-no-results')!;
+  const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-post]'));
+  const pageBtn = 'w-9 h-9 rounded-md text-sm font-medium flex items-center justify-center';
+
+  function render() {
+    const visible = cards.filter((c) =>
+      (category === 'all' || c.dataset.category === category) &&
+      (!query || (c.textContent || '').toLowerCase().includes(query)));
+    const pages = Math.max(1, Math.ceil(visible.length / PER_PAGE));
+    page = Math.min(Math.max(page, 1), pages);
+    cards.forEach((c) => (c.style.display = 'none'));
+    visible.slice((page - 1) * PER_PAGE, page * PER_PAGE).forEach((c) => {
+      c.style.display = '';
+      requestAnimationFrame(() => c.classList.add('visible'));
+    });
+    noResults.classList.toggle('hidden', visible.length > 0 || cards.length === 0);
+    pager.innerHTML = '';
+    if (pages <= 1) return;
+    const add = (label: string, target: number | null, current = false) => {
+      const b = document.createElement('button');
+      b.textContent = label;
+      b.disabled = target === null || current;
+      b.className = `${pageBtn} ${current ? 'bg-primary-600 text-white' : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 disabled:opacity-40'}`;
+      if (target !== null && !current) b.addEventListener('click', () => { page = target; render(); grid.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      pager.appendChild(b);
+    };
+    add('←', page > 1 ? page - 1 : null);
+    for (let i = 1; i <= pages; i++) add(String(i), i, i === page);
+    add('→', page < pages ? page + 1 : null);
+  }
+
+  filters.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      filters.querySelectorAll('button').forEach((b) => (b.className = filters.dataset.idle!));
+      btn.className = filters.dataset.active!;
+      category = btn.dataset.filter!; page = 1; render();
+    });
+  });
+  (document.getElementById('blog-search') as HTMLInputElement).addEventListener('input', (e) => {
+    query = (e.target as HTMLInputElement).value.toLowerCase().trim(); page = 1; render();
+  });
+  render();
+</script>

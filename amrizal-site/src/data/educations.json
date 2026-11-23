@@ -1,0 +1,20 @@
+[
+    {
+        "institution_name": "Universitas Telkom Purwokerto (IT Telkom Purwokerto)",
+        "logo": "/images/educations/tup-logo.png",
+        "degree": "S1",
+        "major_id": "Sistem Informasi",
+        "major_en": "Information Systems",
+        "started_at": 2018,
+        "ended_at": 2022
+    },
+    {
+        "institution_name": "SMA Negeri 1 Pemalang",
+        "logo": "/images/educations/sman-1-pml-logo.png",
+        "degree": "SMA",
+        "major_id": "IPA",
+        "major_en": "Science",
+        "started_at": 2014,
+        "ended_at": 2017
+    }
+]

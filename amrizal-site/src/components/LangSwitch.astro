@@ -1,0 +1,10 @@
+---
+import { type Lang, url } from '../lib/i18n';
+import { langBtnClass } from './nav';
+interface Props { lang: Lang; path: string }
+const { lang, path } = Astro.props;
+---
+<div class="flex items-center bg-neutral-100 dark:bg-neutral-800 rounded-full p-0.5">
+  <a href={url('id', path)} hreflang="id" data-lang="id" class={langBtnClass(lang === 'id')}>ID</a>
+  <a href={url('en', path)} hreflang="en" data-lang="en" class={langBtnClass(lang === 'en')}>EN</a>
+</div>

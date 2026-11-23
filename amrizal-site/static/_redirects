@@ -1,0 +1,4 @@
+# GitLab Pages redirects (keeps old Laravel URLs working)
+/berita        /blog         301
+/berita/*      /blog/:splat  301
+/sitemap.xml   /sitemap-index.xml  301

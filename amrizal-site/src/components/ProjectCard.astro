@@ -1,0 +1,42 @@
+---
+import ThumbFallback from './ThumbFallback.astro';
+import ProjectBadge from './ProjectBadge.astro';
+import Tech from './Tech.astro';
+import Icon from './Icon.astro';
+import type { Project } from '../lib/content';
+import { type Lang, t, loc, url } from '../lib/i18n';
+interface Props { project: Project; lang: Lang; delay?: number; actions?: boolean }
+const { project, lang, delay = 1, actions = false } = Astro.props;
+const title = loc(project, 'title', lang);
+const href = url(lang, `/portfolio/${project.slug}`);
+const Tag = actions ? 'article' : 'a';
+---
+<Tag href={actions ? undefined : href} data-card class="card-animate group block bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 shadow-sm hover:shadow-md dark:hover:shadow-lg dark:hover:shadow-white/5 hover:-translate-y-1 transition-all duration-300 overflow-hidden" data-delay={delay}>
+  <div class="relative aspect-video bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
+    <div class="absolute inset-0 flex items-center justify-center">
+      {project.thumbnail
+        ? <img src={project.thumbnail} alt={`${title} thumbnail`} loading="lazy" width="640" height="360" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+        : <ThumbFallback title={title} />}
+    </div>
+    <div class="absolute top-3 left-3"><ProjectBadge project={project} lang={lang} /></div>
+  </div>
+  <div class="p-6">
+    <h3 class="text-lg font-semibold text-neutral-900 dark:text-white group-hover:text-primary-600 transition-colors">
+      {actions ? <a href={href} class="hover:underline">{title}</a> : title}
+    </h3>
+    <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300 line-clamp-3">{loc(project, 'short_description', lang)}</p>
+    <Tech items={project.technologies} />
+    {actions && (
+      <div class="mt-5 flex items-center gap-3">
+        <a href={href} class="inline-flex items-center gap-1.5 px-2.5 py-1 -mx-1 rounded-md text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-all">
+          <Icon name="eye" class="w-4 h-4" /><span>{t(lang, 'common.detail')}</span>
+        </a>
+        {project.demo_url && (
+          <a href={project.demo_url} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-2.5 py-1 -mx-1 rounded-md text-sm font-medium text-neutral-600 dark:text-neutral-300 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/10 transition-all">
+            <Icon name="external" class="w-4 h-4" /><span>{t(lang, 'common.live_demo')}</span>
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+</Tag>

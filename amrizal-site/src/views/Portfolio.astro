@@ -1,0 +1,113 @@
+---
+import Layout from '../layouts/Layout.astro';
+import PageHero from '../components/PageHero.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Icon from '../components/Icon.astro';
+import { projects, certificates } from '../lib/content';
+import { site } from '../lib/site';
+import { type Lang, t, loc, fmtDate } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const active = 'px-4 py-1.5 rounded-full text-sm font-medium bg-primary-600 text-white';
+const idle = 'px-4 py-1.5 rounded-full text-sm font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-200 dark:hover:bg-neutral-700 transition-colors';
+const title = `${t(lang, 'portfolio.page_title')} — ${site.name}`;
+const jsonLd = [{ '@type': 'CollectionPage', name: title, url: `${site.url}/portfolio`, description: t(lang, 'portfolio.hero_desc') }];
+---
+<Layout lang={lang} active="portfolio" title={title} description={t(lang, 'portfolio.hero_desc')} jsonLd={jsonLd}>
+  <PageHero eyebrow={t(lang, 'portfolio.page_title')} title={t(lang, 'portfolio.hero_title')} description={t(lang, 'portfolio.hero_desc')} />
+
+  <section class="pb-8 bg-neutral-50 dark:bg-neutral-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div id="portfolio-filters" class="flex flex-wrap gap-2" data-active={active} data-idle={idle}>
+          <button data-filter="all" class={active}>{t(lang, 'common.all')}</button>
+          <button data-filter="projects" class={idle}>{t(lang, 'common.projects')}</button>
+          <button data-filter="certificates" class={idle}>{t(lang, 'common.certificates')}</button>
+        </div>
+        <div class="relative w-full sm:w-auto">
+          <Icon name="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400" />
+          <input type="search" id="portfolio-search" placeholder={t(lang, 'portfolio.search_placeholder')} aria-label={t(lang, 'portfolio.search_placeholder')} class="w-full sm:w-64 pl-9 pr-4 py-2 rounded-md text-sm bg-neutral-100 dark:bg-neutral-800 border border-transparent focus:border-primary-600 focus:ring-2 focus:ring-primary-600/20 outline-none transition-all text-neutral-900 dark:text-white placeholder:text-neutral-500" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects-section" class="py-16 md:py-24 bg-neutral-50 dark:bg-neutral-900 border-y border-neutral-200 dark:border-neutral-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-3xl md:text-4xl font-bold text-neutral-900 dark:text-white mb-10">{t(lang, 'common.projects')}</h2>
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {projects.map((p, i) => <ProjectCard project={p} lang={lang} delay={(i % 3) + 1} actions />)}
+        <div data-empty class="hidden col-span-full py-16 text-center">
+          <Icon name="empty" class="w-12 h-12 mx-auto text-neutral-400 mb-3" />
+          <p class="text-neutral-500 dark:text-neutral-400">{t(lang, 'portfolio.no_results')}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="certificates-section" class="py-16 md:py-24 bg-neutral-50 dark:bg-neutral-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-3xl md:text-4xl font-bold text-neutral-900 dark:text-white mb-10">{t(lang, 'common.certificates')}</h2>
+      <div id="certificates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {certificates.map((c, i) => (
+          <div data-card class="card-animate bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6 shadow-sm hover:shadow-md transition-all" data-delay={(i % 3) + 1}>
+            <div class="flex items-start gap-4">
+              <div class="shrink-0 w-12 h-12 rounded-lg bg-neutral-100 dark:bg-neutral-800 flex items-center justify-center border border-neutral-200 dark:border-neutral-700">
+                {c.issuer_logo ? <img src={c.issuer_logo} alt={c.issuer_name} loading="lazy" width="24" height="24" class="w-6 h-6 object-contain" /> : <Icon name="badge" class="w-6 h-6 text-primary-600" />}
+              </div>
+              <div class="flex-1 min-w-0">
+                <h3 class="text-base font-semibold text-neutral-900 dark:text-white">{loc(c, 'title', lang)}</h3>
+                <p class="text-sm text-primary-600">{c.issuer_name}</p>
+                <p class="text-xs text-neutral-500 dark:text-neutral-400 mt-1">
+                  {t(lang, 'portfolio.issued')}: {fmtDate(c.issued_at, lang, 'month')}
+                  {c.expired_at && ` · ${t(lang, 'portfolio.valid_until')} ${fmtDate(c.expired_at, lang, 'month')}`}
+                </p>
+                {c.verify_url && (
+                  <a href={c.verify_url} target="_blank" rel="noopener" class="inline-flex items-center gap-1 mt-3 text-sm font-medium text-primary-600 hover:text-primary-900 transition-colors">
+                    <Icon name="badge" class="w-4 h-4" /><span>{t(lang, 'common.verify')}</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+        <div data-empty class="hidden col-span-full py-16 text-center">
+          <Icon name="empty" class="w-12 h-12 mx-auto text-neutral-400 mb-3" />
+          <p class="text-neutral-500 dark:text-neutral-400">{t(lang, 'portfolio.no_results')}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  const filters = document.getElementById('portfolio-filters')!;
+  const sections = {
+    projects: document.getElementById('projects-section')!,
+    certificates: document.getElementById('certificates-section')!,
+  };
+  filters.querySelectorAll<HTMLButtonElement>('button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      filters.querySelectorAll('button').forEach((b) => (b.className = filters.dataset.idle!));
+      btn.className = filters.dataset.active!;
+      const f = btn.dataset.filter;
+      sections.projects.classList.toggle('hidden', f === 'certificates');
+      sections.certificates.classList.toggle('hidden', f === 'projects');
+    });
+  });
+
+  const search = document.getElementById('portfolio-search') as HTMLInputElement;
+  search.addEventListener('input', () => {
+    const q = search.value.toLowerCase().trim();
+    ['projects-grid', 'certificates-grid'].forEach((id) => {
+      const grid = document.getElementById(id)!;
+      let visible = 0;
+      grid.querySelectorAll<HTMLElement>('[data-card]').forEach((card) => {
+        const match = (card.textContent || '').toLowerCase().includes(q);
+        card.style.display = match ? '' : 'none';
+        if (match) visible++;
+      });
+      grid.querySelector('[data-empty]')!.classList.toggle('hidden', visible > 0);
+    });
+  });
+</script>

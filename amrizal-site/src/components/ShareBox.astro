@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+import { type Lang, t } from '../lib/i18n';
+interface Props { lang: Lang; class?: string }
+const { lang, class: cls = '' } = Astro.props;
+const btn = 'w-10 h-10 rounded-full flex items-center justify-center bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 hover:bg-primary-600 hover:text-white transition-colors';
+const share = t(lang, 'common.share');
+---
+<div class={cls}>
+  <h3 class="text-sm font-semibold text-neutral-900 dark:text-white mb-3">{share}</h3>
+  <div class="flex flex-wrap items-center gap-2">
+    <button type="button" data-copy-link class={btn} title={t(lang, 'common.copy_link')} aria-label={t(lang, 'common.copy_link')}><Icon name="link" class="w-4 h-4" /></button>
+    <a href="#" data-share="x" target="_blank" rel="noopener" class={btn} title={`${share} X`} aria-label={`${share} X`}><Icon name="x" class="w-4 h-4" /></a>
+    <a href="#" data-share="linkedin" target="_blank" rel="noopener" class={btn} title={`${share} LinkedIn`} aria-label={`${share} LinkedIn`}><Icon name="linkedin" class="w-4 h-4" /></a>
+    <a href="#" data-share="whatsapp" target="_blank" rel="noopener" class={btn} title={`${share} WhatsApp`} aria-label={`${share} WhatsApp`}><Icon name="whatsapp" class="w-4 h-4" /></a>
+    <a href="#" data-share="facebook" target="_blank" rel="noopener" class={btn} title={`${share} Facebook`} aria-label={`${share} Facebook`}><Icon name="facebook" class="w-4 h-4" /></a>
+  </div>
+  <p id="copy-feedback" class="hidden mt-2 text-xs text-green-600 dark:text-green-400">{t(lang, 'common.copied')}</p>
+</div>

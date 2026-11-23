@@ -1,0 +1,108 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/Navbar.astro';
+import MobileDrawer from '../components/MobileDrawer.astro';
+import Footer from '../components/Footer.astro';
+import GlobalUI from '../components/GlobalUI.astro';
+import { site } from '../lib/site';
+import { type Lang, url, basePath } from '../lib/i18n';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  ogImage?: string | null;
+  ogType?: string;
+  active?: string;
+  jsonLd?: Record<string, any>[];
+  noindex?: boolean;
+}
+const {
+  lang, title = site.seoTitle, description = lang === 'en' ? site.descriptionEn : site.description,
+  ogImage, ogType = 'website', active = '', jsonLd = [], noindex = false,
+} = Astro.props;
+
+const path = basePath(Astro.url.pathname);
+const canonical = new URL(url(lang, path), site.url).href;
+const altId = new URL(url('id', path), site.url).href;
+const altEn = new URL(url('en', path), site.url).href;
+const image = new URL(ogImage || site.ogImage, site.url).href;
+---
+<!DOCTYPE html>
+<html lang={lang} class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <meta name="author" content={site.author} />
+  <meta name="keywords" content={site.keywords.join(', ')} />
+  <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+  <link rel="canonical" href={canonical} />
+  <link rel="alternate" hreflang="id" href={altId} />
+  <link rel="alternate" hreflang="en" href={altEn} />
+  <link rel="alternate" hreflang="x-default" href={altId} />
+  <link rel="alternate" type="application/rss+xml" title={`${site.name} Blog`} href="/feed.xml" />
+
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content={ogType} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={image} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'id_ID'} />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  {jsonLd.map((data) => (
+    <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...data })} />
+  ))}
+
+  <script is:inline>
+    (function () {
+      var stored = localStorage.getItem('theme');
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (stored === 'dark' || (!stored && prefersDark)) document.documentElement.classList.add('dark');
+    })();
+  </script>
+
+  {site.ga4 && (
+    <>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.ga4}`}></script>
+      <script is:inline define:vars={{ id: site.ga4 }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date()); gtag('config', id);
+      </script>
+    </>
+  )}
+</head>
+<body class="font-sans text-neutral-900 dark:text-neutral-50 antialiased">
+  <div class="aurora-page-bg">
+    <div class="aurora-blob aurora-blob--primary" aria-hidden="true"></div>
+    <div class="aurora-blob aurora-blob--secondary" aria-hidden="true"></div>
+    <div class="aurora-blob aurora-blob--accent" aria-hidden="true"></div>
+    <div class="aurora-blob aurora-blob--extra-1" aria-hidden="true"></div>
+    <div class="aurora-blob aurora-blob--extra-2" aria-hidden="true"></div>
+  </div>
+
+  <GlobalUI lang={lang} />
+  <Navbar lang={lang} active={active} path={path} />
+  <MobileDrawer lang={lang} active={active} path={path} />
+
+  <main>
+    <slot />
+  </main>
+
+  <Footer lang={lang} />
+
+  <script>
+    import '../scripts/main.js';
+  </script>
+</body>
+</html>

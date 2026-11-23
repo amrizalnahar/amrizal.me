@@ -1,0 +1,18 @@
+# GitLab Pages deployment for amrizal.site
+# Every push to the default branch builds the Astro site and publishes ./public
+image: node:22-alpine
+
+cache:
+  key:
+    files: [package-lock.json]
+  paths: [.npm/]
+
+pages:
+  stage: deploy
+  script:
+    - npm ci --cache .npm --prefer-offline
+    - npm run build
+  artifacts:
+    paths: [public]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

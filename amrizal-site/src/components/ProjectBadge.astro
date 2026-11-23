@@ -1,0 +1,12 @@
+---
+import type { Project } from '../lib/content';
+import { type Lang, t } from '../lib/i18n';
+interface Props { project: Project; lang: Lang }
+const { project, lang } = Astro.props;
+const personal = project.type === 'pribadi';
+const label = personal ? t(lang, 'portfolio.personal') : (project.company_name || project.type);
+---
+<span class:list={[
+  'inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium backdrop-blur-sm',
+  personal ? 'bg-primary-600/10 text-primary-600 border border-primary-600/20' : 'bg-primary-400/10 text-primary-400 border border-primary-400/20',
+]}>{label}</span>

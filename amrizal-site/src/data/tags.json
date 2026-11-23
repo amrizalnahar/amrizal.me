@@ -1,0 +1,142 @@
+[
+    {
+        "slug": "laravel",
+        "name_id": "Laravel",
+        "name_en": "Laravel"
+    },
+    {
+        "slug": "php",
+        "name_id": "PHP",
+        "name_en": "PHP"
+    },
+    {
+        "slug": "mysql",
+        "name_id": "MySQL",
+        "name_en": "MySQL"
+    },
+    {
+        "slug": "postgresql",
+        "name_id": "PostgreSQL",
+        "name_en": "PostgreSQL"
+    },
+    {
+        "slug": "api",
+        "name_id": "API",
+        "name_en": "API"
+    },
+    {
+        "slug": "rest",
+        "name_id": "REST",
+        "name_en": "REST"
+    },
+    {
+        "slug": "docker",
+        "name_id": "Docker",
+        "name_en": "Docker"
+    },
+    {
+        "slug": "system-analyst",
+        "name_id": "System Analyst",
+        "name_en": "System Analyst"
+    },
+    {
+        "slug": "ui-ux",
+        "name_id": "UI/UX",
+        "name_en": "UI/UX"
+    },
+    {
+        "slug": "devops",
+        "name_id": "DevOps",
+        "name_en": "DevOps"
+    },
+    {
+        "slug": "cloud",
+        "name_id": "Cloud",
+        "name_en": "Cloud"
+    },
+    {
+        "slug": "aws",
+        "name_id": "AWS",
+        "name_en": "AWS"
+    },
+    {
+        "slug": "microservices",
+        "name_id": "Microservices",
+        "name_en": "Microservices"
+    },
+    {
+        "slug": "erp",
+        "name_id": "ERP",
+        "name_en": "ERP"
+    },
+    {
+        "slug": "agile",
+        "name_id": "Agile",
+        "name_en": "Agile"
+    },
+    {
+        "slug": "artificial-intelligence",
+        "name_id": "Artificial Intelligence",
+        "name_en": "Artificial Intelligence"
+    },
+    {
+        "slug": "machine-learning",
+        "name_id": "Machine Learning",
+        "name_en": "Machine Learning"
+    },
+    {
+        "slug": "data-science",
+        "name_id": "Data Science",
+        "name_en": "Data Science"
+    },
+    {
+        "slug": "user-story",
+        "name_id": "User Story",
+        "name_en": "User Story"
+    },
+    {
+        "slug": "prd",
+        "name_id": "PRD",
+        "name_en": "PRD"
+    },
+    {
+        "slug": "testing",
+        "name_id": "Testing",
+        "name_en": "Testing"
+    },
+    {
+        "slug": "headless",
+        "name_id": "Headless",
+        "name_en": "Headless"
+    },
+    {
+        "slug": "project-management",
+        "name_id": "Project Management",
+        "name_en": "Project Management"
+    },
+    {
+        "slug": "software-architecture",
+        "name_id": "Software Architecture",
+        "name_en": "Software Architecture"
+    },
+    {
+        "slug": "career-development",
+        "name_id": "Career Development",
+        "name_en": "Career Development"
+    },
+    {
+        "slug": "personal-growth",
+        "name_id": "Personal Growth",
+        "name_en": "Personal Growth"
+    },
+    {
+        "slug": "professionalism",
+        "name_id": "Professionalism",
+        "name_en": "Professionalism"
+    },
+    {
+        "slug": "product-management",
+        "name_id": "Product Management",
+        "name_en": "Product Management"
+    }
+]

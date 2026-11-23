@@ -1,0 +1,91 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Glass from '../components/Glass.astro';
+import Icon from '../components/Icon.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import PostCard from '../components/PostCard.astro';
+import { projects, posts, profile } from '../lib/content';
+import { site } from '../lib/site';
+import { type Lang, t, url } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const featured = projects.slice(0, 3);
+const latest = posts.slice(0, 3);
+const jsonLd = [{
+  '@type': 'WebSite', name: site.seoTitle, url: site.url,
+  description: lang === 'en' ? site.descriptionEn : site.description,
+  author: { '@type': 'Person', name: site.author, url: `${site.url}/about` },
+}];
+const seeAll = 'hidden md:inline-flex items-center gap-1 text-sm font-medium text-primary-600 hover:text-primary-900 transition-colors';
+---
+<Layout lang={lang} active="home" jsonLd={jsonLd}>
+  <section class="hero-aurora pt-32 pb-16 md:pt-40 md:pb-24 bg-neutral-50 dark:bg-neutral-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="flex flex-col md:flex-row items-center gap-10 md:gap-16">
+        <div class="flex-1 text-center md:text-left">
+          <Glass class="p-6 md:p-8">
+            <p class="text-sm font-medium text-primary-600 mb-3 tracking-wide uppercase">{t(lang, 'home.hero_subtitle')}</p>
+            <h1 class="text-4xl md:text-6xl font-extrabold text-neutral-900 dark:text-white leading-tight text-balance" set:html={t(lang, 'home.hero_title')} />
+            <p class="mt-4 text-lg md:text-xl text-neutral-600 dark:text-neutral-300 max-w-xl mx-auto md:mx-0 text-balance">{t(lang, 'home.hero_description')}</p>
+            <div class="mt-8 flex flex-wrap justify-center md:justify-start gap-3">
+              <a href={url(lang, '/portfolio')} class="inline-flex items-center px-6 py-3 rounded-md text-sm font-semibold text-white bg-primary-600 hover:bg-primary-900 shadow-sm hover:shadow-md transition-all">{t(lang, 'home.cta_portfolio')}</a>
+              <a href={url(lang, '/about')} class="inline-flex items-center px-6 py-3 rounded-md text-sm font-semibold text-neutral-700 dark:text-neutral-200 bg-neutral-100 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700 hover:border-primary-600/30 hover:bg-primary-600/5 transition-all">{t(lang, 'home.cta_about')}</a>
+            </div>
+          </Glass>
+        </div>
+        <div class="shrink-0 relative z-10">
+          <div class="w-48 h-48 md:w-64 md:h-64 rounded-2xl bg-gradient-to-br from-primary-600 to-primary-400 p-1 shadow-lg">
+            <div class="w-full h-full rounded-xl bg-neutral-200 dark:bg-neutral-700 flex items-center justify-center overflow-hidden">
+              {profile.photo
+                ? <img src={profile.photo} alt={profile.name} width="256" height="256" class="w-full h-full object-cover" />
+                : <Icon name="avatar" class="w-20 h-20 text-neutral-400" />}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24 bg-neutral-50 dark:bg-neutral-900 border-y border-neutral-200 dark:border-neutral-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-end justify-between mb-10">
+        <div>
+          <h2 class="text-3xl md:text-4xl font-bold text-neutral-900 dark:text-white">{t(lang, 'home.featured_projects_title')}</h2>
+          <p class="mt-2 text-neutral-600 dark:text-neutral-300">{t(lang, 'home.featured_projects_desc')}</p>
+        </div>
+        <a href={url(lang, '/portfolio')} class={seeAll}><span>{t(lang, 'common.see_all')}</span><Icon name="chevron-right" class="w-4 h-4" /></a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {featured.map((p, i) => <ProjectCard project={p} lang={lang} delay={i + 1} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24 bg-neutral-50 dark:bg-neutral-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-end justify-between mb-10">
+        <div>
+          <h2 class="text-3xl md:text-4xl font-bold text-neutral-900 dark:text-white">{t(lang, 'home.latest_articles_title')}</h2>
+          <p class="mt-2 text-neutral-600 dark:text-neutral-300">{t(lang, 'home.latest_articles_desc')}</p>
+        </div>
+        <a href={url(lang, '/blog')} class={seeAll}><span>{t(lang, 'common.see_all')}</span><Icon name="chevron-right" class="w-4 h-4" /></a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {latest.length
+          ? latest.map((p, i) => <PostCard post={p} lang={lang} delay={i + 1} />)
+          : <div class="col-span-full text-center py-12 text-neutral-500">{t(lang, 'blog.no_articles')}</div>}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 md:py-24 bg-gradient-to-br from-primary-950 via-primary-900 to-primary-600">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <h2 class="text-3xl md:text-4xl font-bold text-white">{t(lang, 'home.cta_section_title')}</h2>
+      <p class="mt-4 text-lg text-white/80 text-balance">{t(lang, 'home.cta_section_desc')}</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-3">
+        <a href={url(lang, '/contact')} class="inline-flex items-center px-6 py-3 rounded-md text-sm font-semibold text-primary-900 bg-white hover:bg-neutral-100 shadow-sm transition-all">{t(lang, 'home.cta_contact')}</a>
+        <a href={url(lang, '/about')} class="inline-flex items-center px-6 py-3 rounded-md text-sm font-semibold text-white border border-white/30 hover:bg-white/10 transition-all">{t(lang, 'home.cta_learn_more')}</a>
+      </div>
+    </div>
+  </section>
+</Layout>

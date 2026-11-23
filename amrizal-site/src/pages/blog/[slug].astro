@@ -1,0 +1,9 @@
+---
+import View from '../../views/PostDetail.astro';
+import { posts } from '../../lib/content';
+export function getStaticPaths() {
+  return posts.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+}
+const { item } = Astro.props;
+---
+<View lang="id" post={item} />

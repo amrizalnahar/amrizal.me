@@ -1,0 +1,32 @@
+[
+    {
+        "slug": "teknologi",
+        "name_id": "Teknologi",
+        "name_en": "Technology"
+    },
+    {
+        "slug": "pemrograman",
+        "name_id": "Pemrograman",
+        "name_en": "Programming"
+    },
+    {
+        "slug": "sistem-informasi",
+        "name_id": "Sistem Informasi",
+        "name_en": "Information Systems"
+    },
+    {
+        "slug": "database",
+        "name_id": "Database",
+        "name_en": "Database"
+    },
+    {
+        "slug": "karir",
+        "name_id": "Karir",
+        "name_en": "Career"
+    },
+    {
+        "slug": "tinjauan-proyek",
+        "name_id": "Tinjauan Proyek",
+        "name_en": "Project Reviews"
+    }
+]

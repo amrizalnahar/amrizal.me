@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import { links } from '../lib/site';
+import { type Lang, t, url } from '../lib/i18n';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const socials = [
+  { name: 'github', label: 'GitHub', href: links.github },
+  { name: 'linkedin', label: 'LinkedIn', href: links.linkedin },
+  { name: 'whatsapp', label: 'WhatsApp', href: links.whatsapp },
+];
+---
+<footer class="relative z-[1] bg-neutral-50 dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-800">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="text-center md:text-left">
+        <a href={url(lang, '/')} class="text-xl font-bold tracking-tight text-neutral-900 dark:text-white">amrizal<span class="text-primary-600">.</span>nahar</a>
+        <p class="mt-2 text-sm text-neutral-500 dark:text-neutral-400">{t(lang, 'footer.tagline')}</p>
+      </div>
+      <div class="flex items-center gap-6">
+        {socials.map((s) => (
+          <a href={s.href} target="_blank" rel="noopener noreferrer" class="text-neutral-500 dark:text-neutral-400 hover:text-primary-600 transition-colors" aria-label={s.label}>
+            <Icon name={s.name} />
+          </a>
+        ))}
+      </div>
+    </div>
+    <div class="mt-8 pt-8 border-t border-neutral-200 dark:border-neutral-800 text-center">
+      <p class="text-sm text-neutral-500 dark:text-neutral-400">&copy; <span id="year">{new Date().getFullYear()}</span> Amrizal. {t(lang, 'footer.copyright')}</p>
+    </div>
+  </div>
+</footer>

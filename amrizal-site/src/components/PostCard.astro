@@ -1,0 +1,26 @@
+---
+import ThumbFallback from './ThumbFallback.astro';
+import { type Post, categoryOf } from '../lib/content';
+import { type Lang, t, loc, url, fmtDate, readTime, excerpt } from '../lib/i18n';
+interface Props { post: Post; lang: Lang; delay?: number; compact?: boolean }
+const { post, lang, delay = 1, compact = false } = Astro.props;
+const title = loc(post, 'title', lang);
+const content = loc(post, 'content', lang);
+const category = categoryOf(post.category);
+---
+<a href={url(lang, `/blog/${post.slug}`)} data-post data-category={post.category ?? ''} class="card-animate group block bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 shadow-sm hover:shadow-md dark:hover:shadow-lg dark:hover:shadow-white/5 hover:-translate-y-1 transition-all duration-300 overflow-hidden" data-delay={delay}>
+  <div class="aspect-[16/10] bg-neutral-200 dark:bg-neutral-800 overflow-hidden">
+    {post.thumbnail
+      ? <img src={post.thumbnail} alt={title} loading="lazy" width="640" height="400" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+      : <ThumbFallback title={title} size={compact ? 'sm' : 'md'} />}
+  </div>
+  <div class={compact ? 'p-4' : 'p-6'}>
+    <div class="flex items-center gap-2 mb-3">
+      {category && <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-600/10 text-primary-600">{loc(category, 'name', lang)}</span>}
+      <span class="text-xs text-neutral-500 dark:text-neutral-400">{readTime(content)} {t(lang, 'common.min_read')}</span>
+    </div>
+    <h3 class:list={['font-semibold text-neutral-900 dark:text-white group-hover:text-primary-600 transition-colors line-clamp-2', compact ? 'text-base' : 'text-lg']}>{title}</h3>
+    {!compact && <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300 line-clamp-2">{excerpt(content)}</p>}
+    <p class="mt-4 text-xs text-neutral-500 dark:text-neutral-400">{fmtDate(post.published_at, lang)}</p>
+  </div>
+</a>

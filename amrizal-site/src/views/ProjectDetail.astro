@@ -1,0 +1,153 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Glass from '../components/Glass.astro';
+import Icon from '../components/Icon.astro';
+import ThumbFallback from '../components/ThumbFallback.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import ShareBox from '../components/ShareBox.astro';
+import { type Project, projectNeighbors } from '../lib/content';
+import { site } from '../lib/site';
+import { type Lang, t, loc, url, hasEn, excerpt } from '../lib/i18n';
+interface Props { lang: Lang; project: Project }
+const { lang, project } = Astro.props;
+const { previous, next, related } = projectNeighbors(project.slug);
+const title = loc(project, 'title', lang);
+const body = loc(project, 'full_description', lang);
+// Skip our heading when the content already opens with its own heading
+const ownHeading = /^\s*(<div>)?\s*<h[1-3]/i.test(body);
+const desc = excerpt(loc(project, 'short_description', lang), 160);
+const box = 'card-animate bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200 dark:border-neutral-800 p-6';
+const linkBtn = 'flex items-center gap-2 w-full px-4 py-2.5 rounded-md text-sm font-medium text-neutral-700 dark:text-neutral-200 bg-neutral-100 dark:bg-neutral-800 hover:bg-primary-600 hover:text-white transition-colors';
+const jsonLd = [
+  { '@type': 'CreativeWork', name: title, description: desc, author: { '@type': 'Person', name: site.author }, url: `${site.url}/portfolio/${project.slug}` },
+  { '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t(lang, 'nav.home'), item: site.url + url(lang, '/') },
+    { '@type': 'ListItem', position: 2, name: t(lang, 'nav.portfolio'), item: site.url + url(lang, '/portfolio') },
+    { '@type': 'ListItem', position: 3, name: title },
+  ] },
+];
+---
+<Layout lang={lang} active="portfolio" title={`${title} — ${site.name}`} description={desc} ogImage={project.thumbnail} ogType="article" jsonLd={jsonLd}>
+  <section class="hero-aurora pt-32 pb-12 md:pt-40 md:pb-16 bg-neutral-50 dark:bg-neutral-950">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <Glass class="p-6 md:p-8">
+        <a href={url(lang, '/portfolio')} class="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-500 dark:text-neutral-400 hover:text-primary-600 transition-colors mb-6">
+          <Icon name="arrow-left" class="w-4 h-4" /><span>{t(lang, 'portfolio.back_to_portfolio')}</span>
+        </a>
+        <div class="flex flex-wrap items-center gap-2 mb-4">
+          {project.company_name && <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-primary-400/10 text-primary-400 border border-primary-400/20">{project.company_name}</span>}
+          <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700 capitalize">{project.type === 'pribadi' ? t(lang, 'portfolio.personal') : project.type}</span>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-extrabold text-neutral-900 dark:text-white leading-tight text-balance">{title}</h1>
+        <div class="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-neutral-600 dark:text-neutral-300">
+          {project.period && <span class="inline-flex items-center gap-1.5"><Icon name="calendar" class="w-4 h-4 text-primary-600" />{project.period}</span>}
+          {project.role && <span class="inline-flex items-center gap-1.5"><Icon name="user" class="w-4 h-4 text-primary-600" />{project.role}</span>}
+        </div>
+      </Glass>
+    </div>
+  </section>
+
+  {lang === 'en' && !hasEn(project, 'title') && (
+    <section class="bg-neutral-50 dark:bg-neutral-950">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+        <div class="flex items-center gap-2 px-4 py-3 rounded-md bg-primary-600/10 text-primary-600 text-sm"><Icon name="info" class="w-4 h-4" /><span>{t(lang, 'portfolio.content_only_in_id')}</span></div>
+      </div>
+    </section>
+  )}
+
+  <section class="pb-10 bg-neutral-50 dark:bg-neutral-950">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="card-animate aspect-video rounded-xl overflow-hidden border border-neutral-200 dark:border-neutral-800 bg-neutral-200 dark:bg-neutral-800" data-delay="1">
+        {project.thumbnail ? <img src={project.thumbnail} alt={title} width="1280" height="720" class="w-full h-full object-cover" /> : <ThumbFallback title={title} size="lg" />}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-10 md:py-14 bg-neutral-50 dark:bg-neutral-950">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div class="lg:col-span-2 space-y-8">
+        <div class={box} data-delay="1">
+          {!ownHeading && <h2 class="text-xl font-bold text-neutral-900 dark:text-white mb-4">{t(lang, 'common.project_description')}</h2>}
+          <div class="article-content text-neutral-700 dark:text-neutral-300 [&>div>h3:first-child]:mt-0" set:html={body} />
+        </div>
+        {project.gallery.length > 0 && (
+          <div class={box} data-delay="2">
+            <h2 class="text-xl font-bold text-neutral-900 dark:text-white mb-4">{t(lang, 'common.gallery')}</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {project.gallery.map((src, i) => <img src={src} alt={`${title} - ${i + 1}`} loading="lazy" width="800" height="450" class="w-full rounded-lg object-cover" />)}
+            </div>
+          </div>
+        )}
+      </div>
+      <aside class="space-y-6">
+        {(project.demo_url || project.repo_url) && (
+          <div class={box} data-delay="1">
+            <h3 class="text-sm font-semibold text-neutral-900 dark:text-white mb-3">{t(lang, 'common.links')}</h3>
+            <div class="space-y-2">
+              {project.demo_url && <a href={project.demo_url} target="_blank" rel="noopener" class={linkBtn}><Icon name="external" class="w-4 h-4" /><span>{t(lang, 'common.view_demo')}</span></a>}
+              {project.repo_url && <a href={project.repo_url} target="_blank" rel="noopener" class={linkBtn}><Icon name="code" class="w-4 h-4" /><span>{t(lang, 'common.repository')}</span></a>}
+            </div>
+          </div>
+        )}
+        <div class={box} data-delay="1"><ShareBox lang={lang} /></div>
+        {project.technologies.length > 0 && (
+          <div class={box} data-delay="2">
+            <h3 class="text-sm font-semibold text-neutral-900 dark:text-white mb-3">{t(lang, 'common.technologies')}</h3>
+            <div class="flex flex-wrap gap-2">
+              {project.technologies.map((tech) => <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 border border-neutral-200 dark:border-neutral-700">{tech}</span>)}
+            </div>
+          </div>
+        )}
+        {project.members.length > 0 && (
+          <div class={box} data-delay="2">
+            <h3 class="text-sm font-semibold text-neutral-900 dark:text-white mb-3">{t(lang, 'common.team')}</h3>
+            <ul class="space-y-2">
+              {project.members.map((m) => (
+                <li class="flex items-start gap-2 text-sm text-neutral-600 dark:text-neutral-300">
+                  <span class="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary-600 shrink-0"></span>
+                  {m.role ? `${m.role} — ${m.name}` : m.name}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+  </section>
+
+  {(previous || next) && (
+    <section class="pb-10 md:pb-14 bg-neutral-50 dark:bg-neutral-950 border-t border-neutral-200 dark:border-neutral-800">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        {previous ? (
+          <a href={url(lang, `/portfolio/${previous.slug}`)} class="group flex items-center gap-3 text-left">
+            <Icon name="chevron-left" class="w-5 h-5 text-neutral-400 group-hover:text-primary-600 transition-colors" />
+            <div>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400">{t(lang, 'common.previous_project')}</p>
+              <p class="text-sm font-semibold text-neutral-900 dark:text-white group-hover:text-primary-600 transition-colors line-clamp-1">{loc(previous, 'title', lang)}</p>
+            </div>
+          </a>
+        ) : <div></div>}
+        {next && (
+          <a href={url(lang, `/portfolio/${next.slug}`)} class="group flex items-center gap-3 text-right sm:flex-row-reverse self-end sm:self-auto">
+            <Icon name="chevron-right" class="w-5 h-5 text-neutral-400 group-hover:text-primary-600 transition-colors" />
+            <div>
+              <p class="text-xs text-neutral-500 dark:text-neutral-400">{t(lang, 'common.next_project')}</p>
+              <p class="text-sm font-semibold text-neutral-900 dark:text-white group-hover:text-primary-600 transition-colors line-clamp-1">{loc(next, 'title', lang)}</p>
+            </div>
+          </a>
+        )}
+      </div>
+    </section>
+  )}
+
+  {related.length > 0 && (
+    <section class="py-16 md:py-20 bg-neutral-50 dark:bg-neutral-900 border-t border-neutral-200 dark:border-neutral-800">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 class="text-2xl font-bold text-neutral-900 dark:text-white mb-8">{t(lang, 'portfolio.related_projects')}</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {related.map((p, i) => <ProjectCard project={p} lang={lang} delay={i + 1} />)}
+        </div>
+      </div>
+    </section>
+  )}
+</Layout>
