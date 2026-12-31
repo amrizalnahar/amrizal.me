@@ -25,6 +25,29 @@ $('#ket').textContent = `${PENGIRIM} akan membaca harapan ini.`;
   p.className = 'ttd'; p.textContent = 'Dengan sayang,'; s.textContent = PENGIRIM; p.append(s); isi.append(p);
 }
 
+/* ---------- ilustrasi kartu: letusan kembang api dan rangkaian bunga ---------- */
+{
+  let bibit = 27; const r = (a,b) => a+(bibit = bibit*16807%2147483647)/2147483647*(b-a); // acak tetap, gambarnya selalu sama
+  const letus = (x,y,R,n,w,w2) => { let o = ''; for (let i=0;i<n;i++) { const a = i/n*6.283, u = i%2 ? R : R*.72, cx = Math.cos(a), sy = Math.sin(a), f = v => v.toFixed(1);
+      o += `<path d="M${f(x+cx*u*.24)} ${f(y+sy*u*.24)}L${f(x+cx*u*.9)} ${f(y+sy*u*.9)}" stroke="${i%2?w:w2}"/><circle cx="${f(x+cx*u)}" cy="${f(y+sy*u)}" r="${i%2?2.3:1.7}" fill="${i%2?w2:w}"/>`; }
+    return `<g stroke-width="1.6" stroke-linecap="round">${o}</g>`; };
+  const daun = (x,y,p,sudut,w) => `<path transform="translate(${x} ${y}) rotate(${sudut})" d="M0 0C${p*.28} ${-p*.3} ${p*.24} ${-p*.75} 0 ${-p}C${-p*.24} ${-p*.75} ${-p*.28} ${-p*.3} 0 0Z" fill="${w}"/>`;
+  const bunga = (x,y,R,w,w2,n=6) => { const k = (q,s,c,g) => Array.from({length:n},(_,i) => `<path transform="rotate(${i*360/n+g}) scale(${s})" d="M0 0C${-q*.62} ${-q*.35} ${-q*.5} ${-q} 0 ${-q*.94}C${q*.5} ${-q} ${q*.62} ${-q*.35} 0 0Z" fill="${c}"/>`).join('');
+    return `<g transform="translate(${x} ${y}) rotate(${r(0,60).toFixed()})">${k(R,1,w,0)}${k(R,.66,w2,180/n)}<circle r="${R*.17}" fill="#f3b548"/><circle r="${R*.08}" fill="#b8661f"/></g>`; };
+  const svg = (kelas, kotak, isi, muat) => `<svg class="${kelas}" viewBox="${kotak}" preserveAspectRatio="${muat}" aria-hidden="true">${isi}</svg>`;
+  const M='#ef6f6c', J='#f9b4ab', K='#fff1e0', P='#c23b5a', H='#1f6f6b', T='#0f4a52';
+  let bintangKecil = ''; for (let i=0;i<46;i++) bintangKecil += `<circle cx="${r(0,360).toFixed()}" cy="${r(0,330).toFixed()}" r="${r(.5,1.5).toFixed(1)}" fill="#fff3e2" opacity="${r(.35,.9).toFixed(1)}"/>`;
+  const langit = bintangKecil + letus(180,92,66,30,'#ffd27a','#fff1cf') + letus(62,132,34,22,'#ffa9a3','#ffe0d6') + letus(300,134,36,22,'#8fe0d2','#e2fff6') + letus(92,58,18,14,'#8fe0d2','#fff') + letus(270,54,19,14,'#ffa9a3','#fff');
+  const kebun = [[18,120,80,-28,T],[52,120,96,-14,H],[92,130,72,8,T],[128,140,62,-20,H],[180,150,66,0,T],[232,140,62,20,H],[268,130,74,-8,T],[308,120,98,14,H],[342,120,82,28,T],[150,150,60,-38,H],[210,150,60,38,T]].map(a => daun(...a)).join('')
+    + bunga(112,112,27,J,K) + bunga(250,112,27,J,K) + bunga(38,104,42,M,J) + bunga(324,104,42,M,J) + bunga(182,124,31,P,M) + bunga(80,140,30,K,J) + bunga(282,140,30,K,J) + bunga(144,146,24,M,J) + bunga(220,146,24,M,J) + bunga(6,146,28,P,M) + bunga(354,146,28,P,M);
+  $('#label').insertAdjacentHTML('afterbegin', svg('letusan','0 0 360 330',langit,'xMidYMin slice') + svg('bunga','0 0 360 150',kebun,'xMidYMax meet'));
+  const pita = [30,75,120,165,210,255,300,345].map((x,i) => daun(x+18,4,38,180+(i%2?18:-18),i%2?H:T)).join('')
+    + [[8,8,30,M,J],[58,6,22,J,K],[100,4,27,P,M],[146,6,20,K,J],[186,4,25,M,J],[230,6,21,J,K],[272,4,27,P,M],[316,6,21,K,J],[354,8,30,M,J]].map(a => bunga(...a)).join('');
+  $('#isi').insertAdjacentHTML('afterbegin', svg('pita','0 0 360 46',pita,'xMidYMin meet'));
+}
+addEventListener('keydown', () => document.body.classList.add('papan'));
+addEventListener('pointerdown', () => document.body.classList.remove('papan'));
+
 /* =====================================================================
    SUARA (disintesis langsung, tanpa file)
    ===================================================================== */

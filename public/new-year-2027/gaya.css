@@ -84,16 +84,26 @@ h1,h2{font-family:var(--judul);font-weight:700;line-height:1.14;text-wrap:balanc
 @keyframes datang{from{transform:translateY(80vh) rotate(-14deg)}}
 #lipat.buka{transform:rotateY(180deg)}
 .sisi{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:0;border-radius:5px;background:var(--kertas);color:var(--tinta);box-shadow:0 18px 50px rgba(0,0,0,.5);min-height:min(66vh,560px)}
-#muka{padding:12px;display:flex}
-#label{flex:1;border:3px solid var(--merah);outline:1.5px solid var(--merah);outline-offset:-10px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:28px 18px 26px;
-  background:repeating-conic-gradient(from 0deg at 50% 56%,var(--kuning) 0 7.5deg,var(--kertas) 7.5deg 15deg)}
-#label>*{position:relative}
-#label .pita{background:var(--merah);color:var(--kertas);font-family:var(--judul);font-weight:700;padding:9px 16px 11px;line-height:1.15;font-size:clamp(1.4rem,6.4vw,1.8rem)}
-#label .tahun{font-family:var(--judul);font-weight:700;font-size:clamp(5rem,25vw,7.6rem);line-height:.8;color:var(--toska);letter-spacing:-.02em;
-  text-shadow:4px 4px 0 var(--kertas),7px 7px 0 var(--merah)}
-#label .buat{background:var(--tinta);color:var(--kertas);padding:9px 18px;font-size:1.15rem;max-width:92%;overflow-wrap:anywhere}
+#muka{padding:10px;display:flex;background:#fbeedd}
+#label{flex:1;position:relative;overflow:hidden;border-radius:3px;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff3e2;
+  padding:clamp(150px,25vh,200px) 20px 0;background:linear-gradient(#0a2036 0,#15395a 38%,#7a4a72 66%,#e88f86 88%,#f7c39a)}
+#label::after{content:"";position:absolute;inset:9px;border:1.5px solid #f3cf86;border-radius:150px 150px 2px 2px;pointer-events:none}
+#label>svg{position:absolute;left:0;width:100%}
+#label .letusan{top:0;height:66%}
+#label .bunga{bottom:0;height:auto}
+#label>span{position:relative}
+#label .salam{font-family:var(--judul);font-weight:700;font-size:clamp(1.45rem,6.6vw,1.9rem);line-height:1.1}
+#label .tahun{font-family:var(--judul);font-weight:700;font-size:clamp(5.2rem,25vw,7.2rem);line-height:1.02;padding:0 .08em;
+  background:linear-gradient(105deg,#f0b448 0 22%,#ffe9b0 36%,#fffaf0 44%,#f6c868 56%,#e79f3c 78%,#ffe2a0) 0 0/260% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 rgba(10,32,54,.55));animation:kilau 6s ease-in-out infinite alternate}
+@keyframes kilau{to{background-position:100% 0}}
+#label .buat{margin-top:clamp(6px,1.6vh,16px);max-width:100%;text-shadow:0 1px 10px rgba(40,20,50,.65)}
+#label .buat em{display:block;font-size:1.1rem}
+#label .buat strong{display:block;font-family:var(--judul);font-size:clamp(1.7rem,7.8vw,2.3rem);line-height:1.12;overflow-wrap:anywhere;text-wrap:balance}
+body:not(.papan) .sisi:focus-visible{outline:none}
 #isi{transform:rotateY(180deg);padding:34px clamp(24px,7vw,38px) 28px;max-height:72vh;max-height:72svh;overflow:auto;font-size:1.16rem;line-height:1.6;
-  background:linear-gradient(var(--merah),var(--merah)) 0 0/100% 8px no-repeat var(--kertas);text-align:left}
+  background:#fbeedd;text-align:left}
+#isi>svg{display:block;width:calc(100% + 2*clamp(24px,7vw,38px));margin:-34px calc(-1*clamp(24px,7vw,38px)) 18px}
 #isi h2{font-size:1.85rem;color:var(--merah);margin-bottom:.8em;overflow-wrap:anywhere}
 #isi p{margin-bottom:1em;text-wrap:pretty}
 #isi .ttd{margin:1.2em 0 0;line-height:1.5}
@@ -142,6 +152,6 @@ body{-webkit-touch-callout:none}
 
 @media (max-height:560px){#roket svg{height:38vh}#sumbu{padding-top:12px}#sumbu h1{font-size:1.5rem}}
 @media (prefers-reduced-motion:reduce){
-  #ajakan,.jendela.kedip,#suara b,.menyala #badan{animation:none!important}
+  #ajakan,.jendela.kedip,#suara b,#label .tahun,.menyala #badan{animation:none!important}
   #lipat{transition-duration:.01s}#kartu.aktif #lipat{animation:none}
 }
