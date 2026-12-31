@@ -38,3 +38,6 @@ tmp/
 /AGENTS.md
 /CLAUDE.md
 /docs/
+
+# FSD screenshot credentials (never commit)
+/docs/tasks/credentialRoles/
