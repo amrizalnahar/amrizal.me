@@ -27,6 +27,7 @@ $addSection('portfolio', 'Portfolio', false, [
     ['label' => 'Proyek', 'url' => route('admin.projects'), 'icon' => 'folder-open', 'active' => request()->routeIs('admin.projects*')],
     ['label' => 'Sertifikat', 'url' => route('admin.certificates'), 'icon' => 'document-check', 'active' => request()->routeIs('admin.certificates*')],
     ['label' => 'Pesan Kontak', 'url' => route('admin.contacts'), 'icon' => 'envelope', 'active' => request()->routeIs('admin.contacts*'), 'badge' => \Illuminate\Support\Facades\Schema::hasTable('contacts') ? \App\Models\Contact::unread()->count() : 0],
+    $user->hasRole('super-admin') ? ['label' => 'Harapan 2027', 'url' => route('admin.new-year-2027'), 'icon' => 'chat-bubble-left-right', 'active' => request()->routeIs('admin.new-year-2027')] : null,
 ]);
 
 $addSection('blog', 'Blog', false, [

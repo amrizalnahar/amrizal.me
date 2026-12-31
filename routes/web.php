@@ -5,6 +5,7 @@ use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\BeritaController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\NewYearController;
 use App\Http\Controllers\Public\PortfolioController;
 use App\Http\Controllers\Public\ProjectController;
 use App\Http\Controllers\Public\RssController;
@@ -24,6 +25,7 @@ use App\Livewire\Admin\EmailTester;
 use App\Livewire\Admin\ExperienceForm;
 use App\Livewire\Admin\ExperienceTable;
 use App\Livewire\Admin\KategoriManager;
+use App\Livewire\Admin\NewYearWishTable;
 use App\Livewire\Admin\ProfileForm;
 use App\Livewire\Admin\ProjectForm;
 use App\Livewire\Admin\ProjectDetail;
@@ -38,6 +40,7 @@ use App\Livewire\Admin\TagManager;
 use App\Livewire\Admin\UserForm;
 use App\Livewire\Admin\UserProfile;
 use App\Livewire\Admin\UserTable;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 
@@ -97,6 +100,17 @@ Route::middleware(\App\Http\Middleware\AllowIndexing::class)
                 ->header('Content-Type', 'text/plain');
         })->name('robots.txt');
     });
+
+// Ucapan tahun baru 2027 (tidak diindeks mesin pencari)
+Route::prefix('new-year-2027')->name('new-year.')->group(function () {
+    Route::get('/{nama}/preview.jpg', [NewYearController::class, 'image'])->middleware('throttle:60,1')->name('image');
+    // Tanpa CSRF: halaman bisa dibiarkan terbuka sampai tengah malam, lebih lama dari umur sesi.
+    Route::post('/{nama}/harapan', [NewYearController::class, 'wish'])
+        ->middleware('throttle:10,1')
+        ->withoutMiddleware(PreventRequestForgery::class)
+        ->name('wish');
+    Route::get('/{nama?}', [NewYearController::class, 'show'])->name('show');
+});
 
 Route::get('/admin', function () {
     return auth()->check()
@@ -223,6 +237,9 @@ Route::middleware(['auth', 'role:super-admin'])
         Route::get('/pengaturan', SiteSettingsForm::class)
             ->middleware('permission:settings-list')
             ->name('pengaturan');
+
+        Route::get('/new-year-2027', NewYearWishTable::class)
+            ->name('new-year-2027');
 
         Route::get('/audit-logs', AuditLogTable::class)
             ->middleware('permission:audit-logs-list')
