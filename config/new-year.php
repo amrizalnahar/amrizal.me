@@ -19,6 +19,16 @@ return [
     // Surat khusus. Kuncinya sama dengan nama di URL, mis. /new-year-2027/ibu.
     // 'nama' boleh dikosongkan kalau cukup memakai nama dari URL.
     'khusus' => [
+        'kakaku-tercinta' => [
+            'nama' => 'Kakaku Tercinta',
+            'surat' => [
+                'Selamat tahun baru, Kak.',
+                'Aku jarang bilang ini langsung, jadi malam ini aku titipkan lewat kembang api: terima kasih sudah jadi kakakku.',
+                'Terima kasih untuk hal-hal yang Kakak lakukan diam-diam, untuk nasihat yang kadang baru aku mengerti belakangan, dan untuk tetap sayang sama aku, termasuk waktu aku lagi menyebalkan.',
+                'Semoga di 2027 Kakak sehat, hatinya tenang, dan yang selama ini Kakak doakan satu per satu terwujud. Semoga Kakak juga ingat istirahat dan memikirkan diri sendiri, bukan cuma orang lain.',
+                'Kalau nanti ada hari yang berat, cerita ke aku ya, Kak. Aku memang adik, tapi aku juga mau jadi tempat Kakak bersandar.',
+            ],
+        ],
         // 'ibu' => [
         //     'nama' => 'Ibu',
         //     'surat' => [
